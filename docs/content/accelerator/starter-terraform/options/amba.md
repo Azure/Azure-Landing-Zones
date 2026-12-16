@@ -58,7 +58,7 @@ custom_replacements = {
 }
 {{< / highlight >}}
 
-4. Then in the `main.management.tf` file, paste the following:
+4. Then in the `main.management.groups.tf` file, paste the following:
 
 {{< hint type=tip >}}
 The bootstrap process generates a YAML file by default, but JSON format is also supported. Make sure to use the appropriate decoding function and file extension to correctly parse the architecture definition files.
