@@ -52,7 +52,6 @@ Azure landing zone IaC accelerator release notes are [HERE]({{% ref "accelerator
   - **Action Required:** When redeploying the portal accelerator, replace existing Automation assignments that target the old initiative. Move any `autoHotPatch` override to the Compute guardrails assignment.
 - Corrected the casing of the allowed values for `AKSIngressHttpsOnlyEffect` in `Enforce-EncryptTransit_20241211` to `Audit`, `Deny` and `Disabled`.
 - Updated the allowed values for VM, Hybrid VM and Virtual Machine Scale Sets alerts in [AMBA Library `2026.10.0`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Famba%2F2026.10.0). Affected alerts now use `PT24H` instead of `P1D` and no longer accept `PT1M`. `VMPercentCPUOperator` and `VMSSPercentCPUOperator` now accept only `GreaterThan`.
-- Updated the portal accelerator to include the August ALZ Library fixes for PostgreSQL Flexible Server and Microsoft Defender for Cloud.
 - Changed the policy mode for `DenyAction-DiagnosticLogs` and `DenyAction-ActivityLogs` from `Indexed` to `All` in the [portal accelerator](https://github.com/Azure/Enterprise-Scale/releases/tag/2026-10-22) so that the policies evaluate diagnostic settings and protect them from deletion.
 
 #### Tooling
