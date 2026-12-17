@@ -10,7 +10,84 @@ Here's what's changed in Azure landing zone:
 Azure landing zone IaC accelerator release notes are [HERE]({{% ref "accelerator/accelerator-release-notes" %}})
 {{</hint >}}
 
-{{< expand title="April 2026" icon=">" expandByDefault="true" >}}
+{{< expand title="December 2026" icon=">" expandByDefault="true" >}}
+
+### December 2026
+
+#### Policy
+
+- **Expanded private DNS zone deployment and auditing** in the [ALZ portal accelerator](https://github.com/Azure/Enterprise-Scale/releases/tag/2026-12-04) and [ALZ Library `2026.12.0`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Falz%2F2026.12.0). `Deploy-Private-DNS-Zones` now supports private endpoints that require multiple DNS zones, including Azure OpenAI and Azure AI Foundry. `Deploy-Private-DNS-Generic` now accepts `*` to match any location.
+- Added Azure Managed Redis to `Deploy-Private-DNS-Zones` and `Deny-PublicPaaSEndpoints`. The latter denies public network access to Azure Managed Redis by default.
+- Updated `Deploy-MCSB2-Monitoring` to use the generally available version (`1.*.*`) of the Microsoft cloud security benchmark v2 initiative instead of the preview version.
+- Removed the duplicate `Enforce-AKS-HTTPS` assignment from the default `landing_zones` archetype. Resolved conflicting version properties in `Audit-TrustedLaunch` and `Enforce-Backup` by keeping the version in `properties.metadata.version` only.
+- Updated [ALZ Library `2026.12.1`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Falz%2F2026.12.1) with the following fixes:
+  - `Deploy-Sql-vulnerabilityAssessments_20230706` now checks that at least one scan recipient matches `vulnerabilityAssessmentsEmail`.
+  - `Deploy-MDFC-Config_20240319` now explicitly sets `isAIPromptSharingWithPurviewEnabled` to `false` for Microsoft Defender for AI.
+
+{{< /expand >}}
+
+{{< expand "November 2026" ">" >}}
+
+### November 2026
+
+#### Policy
+
+- Fixed an issue in [ALZ Library `2026.11.0`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Falz%2F2026.11.0) where `Deploy-Diag-LogsCat` defaulted to `audit` instead of `allLogs` when synchronizing diagnostic logging assignments.
+- Updated the ALZ Library to include the October portal accelerator fixes for diagnostic setting deletion protection and Windows VM Hotpatch. The default Automation guardrail assignment now uses `Enforce-Guardrails-Automation_20260910`. The previous initiative is deprecated but remains available.
+
+{{< /expand >}}
+
+{{< expand "October 2026" ">" >}}
+
+### October 2026
+
+#### Policy
+
+- Updated the default Network guardrail assignment in [ALZ Library `2026.10.0`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Falz%2F2026.10.0) to use `Enforce-Guardrails-Network_20260714`, which removes a duplicate Azure Web Application Firewall policy for Application Gateway.
+- Corrected the allowed values for `AKSIngressHttpsOnlyEffect` in `Enforce-EncryptTransit_20241211` to `Audit`, `Deny` and `Disabled`. Both this fix and the Network guardrail update are also available in the [ALZ portal accelerator](https://github.com/Azure/Enterprise-Scale/releases/tag/2026-10-07).
+- Moved `Deny-Windows-Vm-HotPatch` from the Automation guardrails initiative to the Compute guardrails initiative in the portal accelerator. The portal accelerator also includes the August ALZ Library fixes for PostgreSQL Flexible Server and Microsoft Defender for Cloud.
+- Changed the policy mode for `DenyAction-DiagnosticLogs` and `DenyAction-ActivityLogs` from `Indexed` to `All` in the [portal accelerator](https://github.com/Azure/Enterprise-Scale/releases/tag/2026-10-22) so that the policies evaluate diagnostic settings and protect them from deletion.
+
+#### Tooling
+
+- Updated the ***Baseline alerts and monitoring*** integration in the portal accelerator and the [Azure Monitor Baseline Alerts (AMBA) Library `2026.10.0`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Famba%2F2026.10.0). For details, see [What's new in AMBA](https://aka.ms/amba/alz/whatsnew).
+
+{{< /expand >}}
+
+{{< expand "August 2026" ">" >}}
+
+### August 2026
+
+#### Policy
+
+- **Fixed Microsoft Defender for Cloud deployment failures** in [ALZ Library `2026.08.1`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Falz%2F2026.08.1). New deployments or re-enabling Defender plans could fail with `InvalidInputError` because `Deploy-MDFC-Config_20240319` used deprecated defaults. The default for `ascForKeyVaultSubPlan` changed from `PerTransaction` to `PerKeyVault`, and `ascForArmSubPlan` changed from `PerApiCall` to `PerSubscription`.
+- Extended `Enforce-Guardrails-PostgreSQL` to evaluate Advanced Threat Protection for Azure Database for PostgreSQL Flexible Server as well as Single Server.
+- Added `Deny` as an allowed value for `managedDiskPublicNetworkAccess` in the [ALZ portal accelerator](https://github.com/Azure/Enterprise-Scale/releases/tag/2026-08-07).
+- Fixed an issue in [ALZ Library `2026.08.0`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Falz%2F2026.08.0) where archetype updates failed for the new `online` and `local` management groups. Policy assignments now default to `${default_location}` when no location is specified.
+
+{{< /expand >}}
+
+{{< expand "June 2026" ">" >}}
+
+### June 2026
+
+#### Policy
+
+- Updated the Azure Monitor Baseline Alerts (AMBA) Library to replace references to superseded Service Health policies in [`2026.06.1`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Famba%2F2026.06.1). In [`2026.06.2`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Famba%2F2026.06.2), added `Deploy-AMBA-VMSS` to the shared policy default values so that Virtual Machine Scale Sets alerts use the shared settings.
+
+{{< /expand >}}
+
+{{< expand "May 2026" ">" >}}
+
+### May 2026
+
+#### Policy
+
+- Fixed the Level 2 TLS and HTTPS policy assignments in the [sovereign landing zone (SLZ) Library `2026.04.3`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Fslz%2F2026.04.3). Both assignments now use a system-assigned managed identity.
+
+{{< /expand >}}
+
+{{< expand "April 2026" ">" >}}
 
 ### April 2026
 
