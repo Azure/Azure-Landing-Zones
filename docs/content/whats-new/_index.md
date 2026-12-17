@@ -35,8 +35,7 @@ Azure landing zone IaC accelerator release notes are [HERE]({{% ref "accelerator
 
 - **Breaking change:** [ALZ Library `2026.11.0`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Falz%2F2026.11.0) now assigns [Enforce-Guardrails-Automation_20260910](https://www.azadvertizer.net/azpolicyinitiativesadvertizer/Enforce-Guardrails-Automation_20260910.html) in place of the deprecated [Enforce-Guardrails-Automation](https://www.azadvertizer.net/azpolicyinitiativesadvertizer/Enforce-Guardrails-Automation.html). The Windows VM Hotpatch policy moved to `Enforce-Guardrails-Compute`.
   - **Action Required:** If `Enforce-GR-Automation0` targets the old initiative, replace the assignment rather than updating it in place. Move any `autoHotPatch` override to `Enforce-GR-Compute0`.
-- **Breaking change:** `Deploy-Diag-LogsCat` now targets the built-in [allLogs initiative](https://www.azadvertizer.net/azpolicyinitiativesadvertizer/0884adba-2312-4468-abeb-5422caed1038.html) instead of the [audit initiative](https://www.azadvertizer.net/azpolicyinitiativesadvertizer/f5b29bc4-feca-4cc6-a58a-772dd5e290a5.html). The assignment name is unchanged.
-  - **Action Required:** If your existing assignment targets `audit`, review the additional logs that will be sent to Log Analytics and ensure your deployment replaces the assignment when switching to `allLogs`.
+- Fixed a [synchronization issue](https://github.com/Azure/Azure-Landing-Zones/issues/459) that caused `Deploy-Diag-LogsCat` to select `audit` instead of the default [allLogs initiative](https://www.azadvertizer.net/azpolicyinitiativesadvertizer/0884adba-2312-4468-abeb-5422caed1038.html). This restores diagnostic logging coverage for resource types that don't support the `audit` category group.
 - Updated the ALZ Library to include the October portal accelerator fix for diagnostic setting deletion protection.
 
 {{< /expand >}}
@@ -51,10 +50,8 @@ Azure landing zone IaC accelerator release notes are [HERE]({{% ref "accelerator
   - **Action Required:** If `Enforce-GR-Network0` targets the old initiative, replace the assignment rather than updating it in place. Use `wafFwRules` instead of the removed `appGwWaf` parameter and update any exemptions that reference `Deny-AppGw-Without-Waf` to use `Deny-Waf-Fw-rules`.
 - **Breaking change:** The portal accelerator replaced the deprecated `Enforce-Guardrails-Automation` initiative with `Enforce-Guardrails-Automation_20260910`. The ALZ Library adopted this change in November.
   - **Action Required:** When redeploying the portal accelerator, replace existing Automation assignments that target the old initiative. Move any `autoHotPatch` override to the Compute guardrails assignment.
-- **Breaking change:** `Enforce-EncryptTransit_20241211` now requires the correct casing for `AKSIngressHttpsOnlyEffect`.
-  - **Action Required:** Change any custom values from `audit`, `deny` or `disabled` to `Audit`, `Deny` or `Disabled`, respectively.
-- **Breaking change:** [AMBA Library `2026.10.0`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Famba%2F2026.10.0) narrowed the allowed values for several VM, Hybrid VM and Virtual Machine Scale Sets alert parameters.
-  - **Action Required:** For affected alerts, replace `P1D` window sizes with `PT24H` and choose a supported interval instead of `PT1M`. `VMPercentCPUOperator` and `VMSSPercentCPUOperator` now accept only `GreaterThan`. For `ShaBuiltInPolicyEffect` in `Alerting-ResourceAndServiceHealth`, use `DeployIfNotExists`, `AuditIfNotExists` or `Disabled`.
+- Corrected the casing of the allowed values for `AKSIngressHttpsOnlyEffect` in `Enforce-EncryptTransit_20241211` to `Audit`, `Deny` and `Disabled`.
+- Updated the allowed values for VM, Hybrid VM and Virtual Machine Scale Sets alerts in [AMBA Library `2026.10.0`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Famba%2F2026.10.0). Affected alerts now use `PT24H` instead of `P1D` and no longer accept `PT1M`. `VMPercentCPUOperator` and `VMSSPercentCPUOperator` now accept only `GreaterThan`.
 - Updated the portal accelerator to include the August ALZ Library fixes for PostgreSQL Flexible Server and Microsoft Defender for Cloud.
 - Changed the policy mode for `DenyAction-DiagnosticLogs` and `DenyAction-ActivityLogs` from `Indexed` to `All` in the [portal accelerator](https://github.com/Azure/Enterprise-Scale/releases/tag/2026-10-22) so that the policies evaluate diagnostic settings and protect them from deletion.
 
@@ -83,8 +80,7 @@ Azure landing zone IaC accelerator release notes are [HERE]({{% ref "accelerator
 
 #### Policy
 
-- **Breaking change:** [Azure Monitor Baseline Alerts (AMBA) Library `2026.06.1`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Famba%2F2026.06.1) removed the `Deploy-AMBA-SvcHealth` assignment for the deprecated `Alerting-ServiceHealth` initiative.
-  - **Action Required:** If your custom archetypes or policy defaults reference `Deploy-AMBA-SvcHealth`, switch to `Deploy-AMBA-Res-SvcHlth`, which assigns `Alerting-ResourceAndServiceHealth`.
+- Removed the `Deploy-AMBA-SvcHealth` assignment for the deprecated `Alerting-ServiceHealth` initiative in [Azure Monitor Baseline Alerts (AMBA) Library `2026.06.1`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Famba%2F2026.06.1). The `Deploy-AMBA-Res-SvcHlth` assignment covers both Resource Health and Service Health alerts.
 - Added `Deploy-AMBA-VMSS` to the shared policy default values in [AMBA Library `2026.06.2`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Famba%2F2026.06.2) so that Virtual Machine Scale Sets alerts use the shared settings.
 
 {{< /expand >}}
