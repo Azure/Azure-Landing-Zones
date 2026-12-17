@@ -50,7 +50,7 @@ Azure landing zone IaC accelerator release notes are [HERE]({{% ref "accelerator
 
 #### Tooling
 
-- Updated the ***Baseline alerts and monitoring*** integration in the portal accelerator and the [Azure Monitor Baseline Alerts (AMBA) Library `2026.10.0`](https://github.com/Azure/Azure-Landing-Zones-Library/releases/tag/platform%2Famba%2F2026.10.0). For details, see [What's new in AMBA](https://aka.ms/amba/alz/whatsnew).
+- Updated the ***Baseline alerts and monitoring*** integration section in the portal accelerator to deploy the latest release of AMBA (2026-10-16). To read more on the changes, see the [What's new](https://aka.ms/amba/alz/whatsnew) page in the AMBA documentation.
 
 {{< /expand >}}
 
