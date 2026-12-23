@@ -28,9 +28,7 @@ param parPolicyAssignmentParameterOverrides = {
 }
 ```
 
-{{< hint type=warning >}}
-In alz-bicep-accelerator v2.5.0 and earlier, `parPolicyAssignmentParameterOverrides` doesn't support `enforcementMode`. If you add it, the deployment succeeds, but the enforcement mode doesn't change. To enforce an assignment that ships in `DoNotEnforce` mode, see [Enforcing a policy assignment that ships in DoNotEnforce mode](#enforcing-a-policy-assignment-that-ships-in-donotenforce-mode).
-{{< /hint >}}
+In addition to `parameters`, an override can set `enforcementMode`, `location` and `scope`, as described in the following sections.
 
 ## Disabling a Policy Assignment
 
@@ -60,13 +58,44 @@ param landingZonesConfig = {
 }
 ```
 
-`managementGroupDoNotEnforcePolicyAssignments` can only set an assignment to `DoNotEnforce`. If you remove an assignment from the list, it goes back to the enforcement mode in the ALZ library file, which is `DoNotEnforce` for some assignments. See [Enforcing a policy assignment that ships in DoNotEnforce mode](#enforcing-a-policy-assignment-that-ships-in-donotenforce-mode).
+`managementGroupDoNotEnforcePolicyAssignments` can only set an assignment to `DoNotEnforce`, and it takes precedence over an `enforcementMode` override. If you remove an assignment from the list, it goes back to the enforcement mode in its override. If there isn't one, it goes back to the mode in the ALZ library file, which is `DoNotEnforce` for some assignments. See [Enforcing a policy assignment that ships in DoNotEnforce mode](#enforcing-a-policy-assignment-that-ships-in-donotenforce-mode).
 
 ## Enforcing a Policy Assignment That Ships in DoNotEnforce Mode
 
 Some ALZ policy assignments are deployed with `enforcementMode` set to `DoNotEnforce` in the ALZ library, so you can review their compliance results before you enforce them. These include most of the **Enforce recommended guardrails** assignments (`Enforce-GR-*`), `Enforce-Encrypt-CMK0` and `Enforce-Subnet-Private` at the `landingzones` and `platform` management groups.
 
-In alz-bicep-accelerator v2.5.0 and earlier, you can't change the enforcement mode with `parPolicyAssignmentParameterOverrides`. To enforce one of these assignments without editing the library files, exclude the ALZ assignment, then deploy it again as a customer policy assignment with a new name.
+To enforce one of these assignments, set `enforcementMode` to `Default` in `parPolicyAssignmentParameterOverrides`:
+
+**landingzones/main.bicepparam:**
+
+```bicep-params
+param parPolicyAssignmentParameterOverrides = {
+  'Enforce-GR-Storage0': {
+    enforcementMode: 'Default'  // Changed from 'DoNotEnforce' to 'Default'
+  }
+  // ... existing overrides
+}
+```
+
+The supported values are `Default` and `DoNotEnforce`. You can also set `parameters` in the same entry.
+
+{{< hint type=important >}}
+The `enforcementMode` override requires templates from an alz-bicep-accelerator release later than v2.5.0. Earlier templates ignore it: the deployment succeeds, but the enforcement mode doesn't change.
+
+A new release doesn't update the templates that are already in your repository. To check them, open the management group's `main.bicep`. If the description of `parPolicyAssignmentParameterOverrides` doesn't mention `enforcementMode`, [update your templates]({{< relref "update" >}}) or follow [Enforcing an assignment in v2.5.0 and earlier](#enforcing-an-assignment-in-v250-and-earlier).
+{{< /hint >}}
+
+Before you apply this change:
+
+- **Review the impact.** Check the assignment's compliance results first. Once an assignment is enforced, its deny effects block non-compliant create and update requests. Test the change in a non-production hierarchy before you deploy it to production.
+- **Set the override at each management group.** `landingzones` and `platform` have separate assignments with the same names. To enforce an assignment at `platform` too, add the override to `platform/main.bicepparam`.
+- **Check `managementGroupDoNotEnforcePolicyAssignments`.** If the assignment is in this list, remove it. The list takes precedence over the override and keeps the assignment in `DoNotEnforce` mode.
+
+The deployment updates the existing assignment in place, so it keeps its managed identity, role assignments and policy exemptions.
+
+### Enforcing an Assignment in v2.5.0 and Earlier
+
+If you can't update your templates yet, you can still enforce an assignment without editing the library files. Exclude the ALZ assignment, then deploy it again as a customer policy assignment with a new name.
 
 **landingzones/main.bicepparam:**
 
@@ -103,13 +132,20 @@ param landingZonesConfig = {
 
 For the `platform` management group, make the same change in `platform/main.bicepparam` (`platformConfig`), and load the file from `../../lib/alz/platform/`.
 
-Before you apply this change:
+Before you apply this change, review the impact as described above. Also:
 
 - **Use a new name** of up to 24 characters. If you keep the ALZ name, the ALZ entry takes precedence and the assignment stays in `DoNotEnforce` mode.
 - **Set `roleDefinitionIds`.** Customer policy assignments don't get the role definitions that the template assigns to ALZ assignments. Use the roles listed for the original assignment in `alzPolicyAssignmentRoleDefinitions` in the management group's `main.bicep`. All `Enforce-GR-*` assignments use Contributor.
 - **Set `intRootMgId`** to your intermediate root management group ID, so that the policy set definition ID resolves.
-- **Expect the assignment to be replaced.** The accelerator deploys with deployment stacks that use `ActionOnUnmanage = DeleteAll`, so the next deployment deletes the original assignment and its role assignments, then creates the new one. Compliance history starts again, and you need to recreate any policy exemptions that target the original assignment.
-- **Review the impact.** Check the assignment's compliance results first. Once an assignment is enforced, its deny effects block non-compliant create and update requests. Test the change in a non-production hierarchy before you deploy it to production.
+- **Expect the assignment to be replaced.** The accelerator deploys with deployment stacks that use `ActionOnUnmanage = DeleteAll`, so the next deployment both creates the new assignment and deletes the original one, including its role assignments. Compliance history starts again, and you need to recreate any policy exemptions that target the original assignment.
+
+The customer policy assignment keeps working after you update your templates. If you want to switch to the `enforcementMode` override, make these changes together:
+
+1. Remove the ALZ assignment from `managementGroupExcludedPolicyAssignments`.
+2. Remove the customer policy assignment from `customerPolicyAssignments`.
+3. Add the `enforcementMode` override for the ALZ assignment.
+
+The next deployment replaces the customer policy assignment with the ALZ assignment. Compliance history starts again, and you need to recreate any policy exemptions that target the customer policy assignment.
 
 ## Modifying Policy Parameters
 
