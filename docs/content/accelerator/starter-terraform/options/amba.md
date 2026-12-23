@@ -58,7 +58,7 @@ custom_replacements = {
 }
 {{< / highlight >}}
 
-4. Then in the `main.management.tf` file, paste the following:
+4. Then in the `main.management.groups.tf` file, paste the following:
 
 {{< hint type=tip >}}
 The bootstrap process generates a YAML file by default, but JSON format is also supported. Make sure to use the appropriate decoding function and file extension to correctly parse the architecture definition files.
@@ -105,8 +105,8 @@ management_group_settings = {
     amba_alz_arm_role_id                           = []
     amba_alz_resource_group_tags                   = {}
     amba_alz_byo_user_assigned_managed_identity_id = ""
-    amba_alz_disable_tag_name                      = ""
-    amba_alz_disable_tag_values                    = []
+    amba_alz_disable_tag_name                      = "MonitorDisable"
+    amba_alz_disable_tag_values                    = ["true", "Test", "Dev", "Sandbox"]
     amba_alz_webhook_service_uri                   = []
     amba_alz_event_hub_resource_id                 = []
     amba_alz_function_resource_id                  = ""
