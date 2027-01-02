@@ -96,3 +96,4 @@ The available options are:
 1. [Implement Sovereign Landing Zone (SLZ) controls]({{< relref "slz">}})
 1. [Add custom policy assignments]({{< relref "custom-policy-assignments">}})
 1. [Use customer provided public IPs for Azure Firewall]({{< relref "firewall-customer-public-ips">}})
+1. [Customize Log Analytics workspace retention]({{< relref "log-analytics-retention">}})
